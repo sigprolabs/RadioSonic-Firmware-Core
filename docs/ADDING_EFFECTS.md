@@ -350,8 +350,8 @@ static void channel_set_path(char ch, int idx, float delay_sec, float weight)
     if (isnan(delay_sec) || isnan(weight)) return;
     if (delay_sec < 0.0f) delay_sec = 0.0f;
     if (delay_sec > CH_DELAY_MS_MAX / 1000.0f) delay_sec = CH_DELAY_MS_MAX / 1000.0f;
-    if (weight < -1.0f) weight = -1.0f;
-    if (weight >  1.0f) weight =  1.0f;
+    if (weight < -CH_WEIGHT_MAX) weight = -CH_WEIGHT_MAX;
+    if (weight >  CH_WEIGHT_MAX) weight =  CH_WEIGHT_MAX;
     dsp_cfg_lock();
     cfg->paths[idx].delay_sec = delay_sec;
     cfg->paths[idx].weight    = weight;
@@ -498,7 +498,7 @@ hook, with the effect's `label` as its help text. `channel ...` arrives in
 The command takes four forms:
 
 ```
-channel L|R <idx> <delay_ms> <weight>   set one path: idx 0-9, 0-1000 ms, weight -1.0 to +1.0
+channel L|R <idx> <delay_ms> <weight>   set one path: idx 0-9, 0-1000 ms, weight -100 to +100
 channel L|R -n <count>                  number of active paths, 0-10 (also --count)
 channel L|R -x                          back to dry pass-through (also --clear)
 channel pot [tap [lo_ms hi_ms]]         show or set the knob's path and sweep range
@@ -530,8 +530,8 @@ static int fx_channel_cmd(int argc, char **argv)
         printf("Error: delay_ms must be 0-%.0f\n", (double)CH_DELAY_MS_MAX);
         return 1;
     }
-    if (!(weight >= -1.0 && weight <= 1.0)) {
-        printf("Error: weight must be -1.0 to +1.0\n");
+    if (!(weight >= -CH_WEIGHT_MAX && weight <= CH_WEIGHT_MAX)) {
+        printf("Error: weight must be -%.0f to +%.0f\n", (double)CH_WEIGHT_MAX, (double)CH_WEIGHT_MAX);
         return 1;
     }
 

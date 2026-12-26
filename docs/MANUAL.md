@@ -181,7 +181,7 @@ channel pot [tap [lo_ms hi_ms]]          Choose the tap and range the knob sweep
 | `L` or `R` | | Left or right side |
 | `idx` | 0 to 9 | Tap number |
 | `delay_ms` | 0 to 1000 | Delay in milliseconds; fractions are allowed |
-| `weight` | −1.0 to +1.0 | Gain of the tap |
+| `weight` | −100 to +100 | Gain of the tap; 1.0 is unity. The output clips at full scale |
 | `-n <count>` | 0 to 10 | Number of active taps |
 | `-x` | | Resets the side to tap 0 at 0 ms with weight 1.0 |
 

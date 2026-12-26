@@ -37,10 +37,13 @@ static const char *TAG = "channel_fx";
 #define DELAY_BUF_SEC     1.5f
 #define DELAY_SAMPLES     ((int)(DELAY_BUF_SEC * FS_HZ))
 #define CH_DELAY_MS_MAX   1000.0f
+// Weights above 1 let a filter carry its own gain. The sum is floating point and
+// the framework clips it to full scale, so a large weight can only clip.
+#define CH_WEIGHT_MAX     100.0f
 
 typedef struct {
     float delay_sec;  // 0.0 – 1.0 s (clamped at set time)
-    float weight;     // -1.0 – +1.0
+    float weight;     // -CH_WEIGHT_MAX – +CH_WEIGHT_MAX (1.0 = unity)
 } channel_path_t;
 
 typedef struct {
@@ -100,8 +103,8 @@ static void channel_set_path(char ch, int idx, float delay_sec, float weight)
     if (isnan(delay_sec) || isnan(weight)) return;
     if (delay_sec < 0.0f) delay_sec = 0.0f;
     if (delay_sec > CH_DELAY_MS_MAX / 1000.0f) delay_sec = CH_DELAY_MS_MAX / 1000.0f;
-    if (weight < -1.0f) weight = -1.0f;
-    if (weight >  1.0f) weight =  1.0f;
+    if (weight < -CH_WEIGHT_MAX) weight = -CH_WEIGHT_MAX;
+    if (weight >  CH_WEIGHT_MAX) weight =  CH_WEIGHT_MAX;
     dsp_cfg_lock();
     cfg->paths[idx].delay_sec = delay_sec;
     cfg->paths[idx].weight    = weight;
@@ -365,8 +368,8 @@ static int fx_channel_cmd(int argc, char **argv)
         printf("Error: delay_ms must be 0-%.0f\n", (double)CH_DELAY_MS_MAX);
         return 1;
     }
-    if (!(weight >= -1.0 && weight <= 1.0)) {
-        printf("Error: weight must be -1.0 to +1.0\n");
+    if (!(weight >= -CH_WEIGHT_MAX && weight <= CH_WEIGHT_MAX)) {
+        printf("Error: weight must be -%.0f to +%.0f\n", (double)CH_WEIGHT_MAX, (double)CH_WEIGHT_MAX);
         return 1;
     }
 
