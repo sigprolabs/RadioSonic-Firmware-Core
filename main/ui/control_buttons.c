@@ -171,12 +171,14 @@ static void action_input(void)
              g_state.input_gain_db);
 }
 
-// Toggle pass-thru (bypass). Leaving bypass restores the selected feature.
+// Toggle pass-thru (bypass). Leaving bypass restores the last active effect,
+// whatever selected it (buttons, CLI, web, settings load).
 static void action_passthru(void)
 {
     if (dsp_is_bypass(dsp_current())) {
-        s_started = true;
-        apply_current();
+        int idx = dsp_last_active();
+        dsp_set(idx);
+        ESP_LOGI(TAG, "DSP: %s", dsp_effect_at(idx)->label);
     } else if (s_bypass_idx >= 0) {
         dsp_set(s_bypass_idx);
         ESP_LOGI(TAG, "DSP: Bypass (pass-thru)");
@@ -334,14 +336,15 @@ static void control_btn_task(void *arg)
     }
 }
 
-// Point the feature/sub-mode cursor at the currently active effect, so the
+// Point the feature/sub-mode cursor at the last active effect, so the
 // next feature/sub-mode press cycles onward from it. Called at init (boot may
 // have applied a saved default) and lazily from the button actions whenever
-// an external effect change is detected (resync_if_external_change). Bypass
-// and unknown effects leave the cursor where it was; a no-op before init.
+// an external effect change is detected (resync_if_external_change). In
+// bypass that is the effect bypass returns to. An effect that is not on the
+// panel leaves the cursor where it was; a no-op before init.
 void control_buttons_sync(void)
 {
-    int cur = g_state.dsp_effect;
+    int cur = dsp_last_active();
     for (int f = 0; f < s_feat_count; f++) {
         for (int s = 0; s < s_feat[f].count; s++) {
             if (s_feat[f].idx[s] == cur) {

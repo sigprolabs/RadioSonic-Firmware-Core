@@ -284,10 +284,16 @@ int dsp_find(const char *name)
     return -1;
 }
 
+static int s_last_active = 0;   // last effect dsp_set() selected that is not bypass
+
 void dsp_set(int idx)
 {
-    if (idx >= 0 && idx < dsp_effect_count()) g_state.dsp_effect = idx;
+    if (idx < 0 || idx >= dsp_effect_count()) return;
+    if (!dsp_is_bypass(dsp_effect_at(idx))) s_last_active = idx;
+    g_state.dsp_effect = idx;
 }
+
+int dsp_last_active(void) { return s_last_active; }
 
 void dsp_current_submode(int *pos, int *count)
 {

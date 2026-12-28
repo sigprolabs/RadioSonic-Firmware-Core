@@ -494,7 +494,9 @@ btn1 steps through the effect features. The core firmware has one, Channel, and 
 effects add more. Each feature remembers its last sub-mode, and shift+btn1 steps through
 the sub-modes of the current feature. Channel has only one sub-mode.
 
-btn2 turns bypass on and off. Turning bypass off returns to the selected feature.
+btn2 turns bypass on and off. Turning bypass off returns to the effect that was
+running before, whether it was selected with the buttons, a command, the web page or a
+settings load.
 Shift+btn2 switches the input and sets a starting gain: 0 dB for line-in, 20 dB for mic.
 
 btn3 and btn4 step once per press. Held for 0.4 s, they repeat at about 7 steps per

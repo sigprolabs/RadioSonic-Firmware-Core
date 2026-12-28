@@ -21,7 +21,7 @@
 // polls the analog pot — see control_pot.h).
 esp_err_t control_buttons_init(void);
 
-// Re-point the feature/sub-mode cursor at g_state.dsp_effect. Normally NOT
+// Re-point the feature/sub-mode cursor at dsp_last_active(). Normally NOT
 // needed by other modules: the button task re-syncs itself lazily whenever it
 // notices the effect changed under it (CLI `mode`, web, settings load).
 // Exposed for the init path and any future caller that wants the cursor

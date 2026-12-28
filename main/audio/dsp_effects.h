@@ -112,7 +112,10 @@ uint32_t    dsp_effect_led(const dsp_effect_t *fx);
 // two groups with one color cannot be told apart on the strip.
 int         dsp_led_clash(const dsp_effect_t *fx);
 int  dsp_find(const char *name);   // index by name, then by alias; -1 if none
-void dsp_set(int idx);             // bounds-checked select
+void dsp_set(int idx);             // bounds-checked select; every effect change goes through it
+// Index of the last effect dsp_set() selected other than bypass: the current
+// effect, or in bypass the one to return to. 0 (bypass) if there was none.
+int  dsp_last_active(void);
 
 // ---- Out-of-tree effect registration ----------------------------------------
 // An ESP-IDF component (components/rs_student_fx/ is the sandbox; see
